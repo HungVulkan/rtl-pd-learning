@@ -12,13 +12,98 @@
   - **No clock required:** Outputs change continuously in response to input changes.
   - **Building blocks:** Built from basic logic gates (AND, OR, NOT, NAND, NOR, XOR, XNOR), multiplexers, adders, and decoders.
 
+<br>
+
 - **When do I use `assign`?**
+
+Use `assign` (continuous assignment) to describe **simple combinational logic** outside of `always` or `initial` blocks. The signal on the left-hand side (LHS) must be a `wire`.
+
+  - **Use when:** connecting wires between modules, concatenating bits, writing basic logic expressions, or implementing simple selection with the ternary operator `?:`.
+  - **Advantage:** concise, readable, and maps closely to gate-level logic.
+
+  ```verilog
+  wire y;
+  assign y = sel ? a : b; // Simple 2-to-1 MUX
+  ```
+
+<br>
+
 - **When do I use `always @(*)`?**
+
+Use `always @(*)` (procedural combinational block) for **more complex combinational logic** that requires control-flow statements. The signal on the left-hand side (LHS) must be declared as `reg`.
+
+  - **Use when:** you need `if` / `else if` / `else`, `case`, or `for` loops (e.g., decoders, ALUs, wide MUXes, or next-state logic in an FSM).
+  - **Best practices:**
+    - Always use blocking assignments (`=`) inside `always @(*)`.
+    - Always cover **every branch** (include `else` / `default`) or assign a default value at the top of the block to prevent inferring unintended **latches**.
+
+  ```verilog
+  reg [3:0] y;
+  always @(*) begin
+      case (sel)
+          2'b00:   y = a;
+          2'b01:   y = b;
+          default: y = 4'b0000; // Prevents latch inference
+      endcase
+  end
+  ```
+
+<br>
+
 - **`wire` vs `reg`: does `reg` always mean a register?**
 
+  | Feature | `wire` | `reg` |
+  | :--- | :--- | :--- |
+  | **Nature** | Physical connection (net) | Variable that holds a value during simulation |
+  | **Where it is driven** | LHS of `assign`, or output of a submodule / gate | LHS inside an `always` or `initial` block |
+  | **Holds value when unassigned?** | No (must always be continuously driven) | Yes (retains its previous value until reassigned) |
+
+  **Short answer: NO — `reg` does not always synthesize to a register (Flip-Flop).**
+
+  In Verilog, `reg` is only a **syntax rule** for variables assigned inside `always` or `initial` blocks. The actual synthesized hardware depends on the **sensitivity list** and coding style:
+
+  - **`always @(posedge clk)`** → synthesizes to a **Flip-Flop (register)**.
+  - **`always @(*)`** (all branches covered) → synthesizes to **pure combinational logic** (gates / MUXes, no Flip-Flops).
+  - **`always @(*)`** (missing `else` / `default`) → synthesizes to a **Latch** (usually an unintended bug in synchronous RTL).
+
+  *(Tip: In SystemVerilog, `logic` replaces both `reg` and `wire`, paired with `always_comb` and `always_ff`, to avoid this confusion.)*
+
+<br>
+
+### My Example: the same 2-to-1 mux written both ways
+
+**1. Using `assign` (continuous assignment with `wire`)**
+
 ```verilog
-// my example: the same 2-to-1 mux written both ways
+module mux2to1_assign (
+    input wire a,
+    input wire b,
+    input wire sel,
+    output wire y
+);
+assign y = sel ? b : a;
+endmodule
 ```
+
+**2. Using `always @(*)` (procedural block with `reg`)**
+
+```verilog
+module mux2to1_always (
+    input wire a,
+    input wire b,
+    input sel,
+    output reg y
+);
+    always @(*) beign
+        if (sel)
+            y = b;
+        else
+            y = a;
+        end
+endmodule
+```
+
+<br>
 
 ## Unintended latches
 
