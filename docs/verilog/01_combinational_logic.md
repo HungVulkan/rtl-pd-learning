@@ -2,16 +2,46 @@
 
 ## assign vs always @(*)
 
-<!-- TODO -->
+- What is combinational logic? (in my own words)
+- When do I use `assign`?
+- When do I use `always @(*)`?
+- `wire` vs `reg`: does `reg` always mean a register?
+
+```verilog
+// my example: the same 2-to-1 mux written both ways
+```
 
 ## Unintended latches
 
-<!-- TODO -->
+- What is a latch, and why is it a problem?
+- Which code creates one by accident?
+- Two ways to prevent it:
+
+```verilog
+// wrong version
+```
+
+```verilog
+// fixed version
+```
 
 ## Practice: mux, decoder, adder
 
-<!-- TODO -->
+### 2-to-1 and 4-to-1 mux
+- Truth table:
+- My code:
+- Mistakes I made:
+
+### 2-to-4 decoder
+- Truth table:
+- My code:
+- Mistakes I made:
+
+### Half adder, full adder, 4-bit adder
+- Equations for sum and carry:
+- My code:
+- Mistakes I made:
 
 ## Questions I still have
 
-<!-- TODO -->
+-
