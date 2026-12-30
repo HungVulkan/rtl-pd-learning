@@ -5,6 +5,8 @@ A hands-on learning portfolio focused on digital design,
 Verilog RTL, FPGA implementation, synthesis, STA, and
 ASIC physical design.
 
+<img width="480" height="363" alt="image" src="https://github.com/user-attachments/assets/67345286-ddba-4d93-867b-9993aa46a436" />
+
 ## About
 
 This repository documents my learning journey toward
@@ -45,14 +47,13 @@ digital design on the Tang Primer 20K FPGA.
 - Yosys
 - OpenROAD
 - Git and GitHub
-<img width="480" height="363" alt="image" src="https://github.com/user-attachments/assets/67345286-ddba-4d93-867b-9993aa46a436" />
 
 ## Repository Structure
 
 - `docs/`: Technical notes
 - `projects/`: RTL projects and experiments
-- `ROADMAP.md`: Learning plan
-- `PROGRESS.md`: Progress log
+- [`ROADMAP.md`](ROADMAP.md): Learning plan
+- [`PROGRESS.md`](PROGRESS.md): Progress log
 - `resources/`: Learning resources
 
 ## Notes
