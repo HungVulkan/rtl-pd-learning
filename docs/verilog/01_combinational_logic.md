@@ -3,6 +3,8 @@
 ## assign vs always @(*)
 
 - What is combinational logic? (in my own words)
+Combinational logic is a type of digital logic circuit whose output depends solely on the current combination of its inputs. Unlike sequential logic (such as flip-flops), it has no memory, no internal state, and does not require a clock signal to operate — whenever an input changes, the output updates after a brief propagation delay through the gates.
+
 - When do I use `assign`?
 - When do I use `always @(*)`?
 - `wire` vs `reg`: does `reg` always mean a register?
