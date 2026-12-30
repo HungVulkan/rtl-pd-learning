@@ -1,3 +1,4 @@
+**English** | [Tiếng Việt](01_combinational_logic.vi.md)
 # Combinational logic
 
 ## assign vs always @(*)
