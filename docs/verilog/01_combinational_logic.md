@@ -108,15 +108,53 @@ endmodule
 ## Unintended latches
 
 - **What is a latch, and why is it a problem?**
+
+  A **latch** is a **level-sensitive** storage element: while its enable condition is active, the output transparently follows the input; otherwise, it holds its previous value.
+
+  In synchronous RTL design, an *unintended* (inferred) latch is usually a bug and causes several issues in synthesis and Physical Design:
+  - **Harder timing analysis (STA):** Unlike edge-triggered Flip-Flops, latches have a transparent window and allow *time borrowing*, making Setup/Hold analysis much more complex.
+  - **CTS & DFT headaches:** They are harder to balance in Clock Tree Synthesis (clock skew/pulse width) and difficult to integrate into Scan Chains for manufacturing tests (DFT).
+  - **Glitch propagation:** Any combinational glitch arriving while the latch is open can pass straight through to the output.
+
 - **Which code creates one by accident?**
+
+  Inside an `always @(*)` block, if a signal is **not assigned a value on every possible execution path** (for example, an `if` without an `else`, or a `case` statement missing some cases and without a `default`), the synthesis tool assumes the signal must *remember its previous value* — so it infers a latch.
+
 - **Two ways to prevent it:**
 
+  1. **Assign a default value at the top** of the `always @(*)` block before any `if` or `case` statements.
+  2. **Cover every branch explicitly** by always including an `else` for every `if` and a `default` for every `case`.
+
 ```verilog
-// wrong version
+// wrong version — infers a latch for `y` when `sel == 0`
+module mux_latch_bad (
+    input  wire a,
+    input  wire sel,
+    output reg  y
+);
+    always @(*) begin
+        if (sel)
+            y = a;
+        // Missing `else`: `y` must hold its old value when `sel == 0` -> LATCH!
+    end
+endmodule
 ```
 
 ```verilog
-// fixed version
+// fixed version — pure combinational logic (no latch)
+module mux_latch_fixed (
+    input  wire a,
+    input  wire sel,
+    output reg  y
+);
+    always @(*) begin
+        y = 1'b0;   // Way 1: default assignment at the top
+        if (sel)
+            y = a;
+        else
+            y = 1'b0; // Way 2: explicit `else` branch (covers all paths)
+    end
+endmodule
 ```
 
 ## Practice: mux, decoder, adder
