@@ -5,7 +5,7 @@
 
 - **What is combinational logic?** (in my own words)
 
-  Combinational logic is a type of digital logic circuit whose output depends solely on the current combination of its inputs. Unlike sequential logic (such as flip-flops), it has no memory, no internal state, and does not require a clock signal to operate — whenever an input changes, the output updates after a brief propagation delay through the gates.
+  Combinational logic is a type of digital logic circuit whose output depends solely on the current combination of its inputs. Unlike sequential logic (such as flip-flops), it has no memory, no internal state, and does not require a clock signal to operate - whenever an input changes, the output updates after a brief propagation delay through the gates.
 
   **Key Characteristics**
   - **Stateless:** The same input values always produce the exact same output, regardless of what the inputs were previously.
@@ -58,7 +58,7 @@ Use `always @(*)` (procedural combinational block) for **more complex combinatio
   | **Where it is driven** | LHS of `assign`, or output of a submodule / gate | LHS inside an `always` or `initial` block |
   | **Holds value when unassigned?** | No (must always be continuously driven) | Yes (retains its previous value until reassigned) |
 
-  **Short answer: NO — `reg` does not always synthesize to a register (Flip-Flop).**
+  **Short answer: NO - `reg` does not always synthesize to a register (Flip-Flop).**
 
   In Verilog, `reg` is only a **syntax rule** for variables assigned inside `always` or `initial` blocks. The actual synthesized hardware depends on the **sensitivity list** and coding style:
 
@@ -118,7 +118,7 @@ endmodule
 
 - **Which code creates one by accident?**
 
-  Inside an `always @(*)` block, if a signal is **not assigned a value on every possible execution path** (for example, an `if` without an `else`, or a `case` statement missing some cases and without a `default`), the synthesis tool assumes the signal must *remember its previous value* — so it infers a latch.
+  Inside an `always @(*)` block, if a signal is **not assigned a value on every possible execution path** (for example, an `if` without an `else`, or a `case` statement missing some cases and without a `default`), the synthesis tool assumes the signal must *remember its previous value* - so it infers a latch.
 
 - **Two ways to prevent it:**
 
@@ -126,7 +126,7 @@ endmodule
   2. **Cover every branch explicitly** by always including an `else` for every `if` and a `default` for every `case`.
 
 ```verilog
-// wrong version — infers a latch for `y` when `sel == 0`
+// wrong version - infers a latch for `y` when `sel == 0`
 module mux_latch_bad (
     input  wire a,
     input  wire sel,
@@ -141,7 +141,7 @@ endmodule
 ```
 
 ```verilog
-// fixed version — pure combinational logic (no latch)
+// fixed version - pure combinational logic (no latch)
 module mux_latch_fixed (
     input  wire a,
     input  wire sel,
