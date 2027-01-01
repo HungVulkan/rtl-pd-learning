@@ -116,9 +116,13 @@ endmodule
   - **CTS & DFT headaches:** They are harder to balance in Clock Tree Synthesis (clock skew/pulse width) and difficult to integrate into Scan Chains for manufacturing tests (DFT).
   - **Glitch propagation:** Any combinational glitch arriving while the latch is open can pass straight through to the output.
 
+<br>
+
 - **Which code creates one by accident?**
 
   Inside an `always @(*)` block, if a signal is **not assigned a value on every possible execution path** (for example, an `if` without an `else`, or a `case` statement missing some cases and without a `default`), the synthesis tool assumes the signal must *remember its previous value* - so it infers a latch.
+
+<br>
 
 - **Two ways to prevent it:**
 
