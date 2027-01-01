@@ -30,9 +30,9 @@ assign y = sel ? a : b; // MUX 2-to-1 đơn giản
 
 - **Khi nào dùng `always @(*)`?**
 
-Dùng `always @(*)` (khối lệnh tuần tự mô tả tổ hợp — *procedural combinational block*) cho **mạch tổ hợp phức tạp hơn** khi cần các câu lệnh điều khiển luồng. Tín hiệu ở vế trái (LHS) bắt buộc phải khai báo là `reg`.
+Dùng `always @(*)` (khối lệnh tuần tự mô tả tổ hợp - *procedural combinational block*) cho **mạch tổ hợp phức tạp hơn** khi cần các câu lệnh điều khiển luồng. Tín hiệu ở vế trái (LHS) bắt buộc phải khai báo là `reg`.
 
-- **Dùng khi:** bạn cần dùng `if` / `else if` / `else`, `case`, hoặc vòng lặp `for` (ví dụ: bộ giải mã, ALU, MUX nhiều ngõ vào, hoặc logic tính trạng thái kế tiếp *next-state* trong FSM).
+- **Dùng khi:** cần dùng `if` / `else if` / `else`, `case`, hoặc vòng lặp `for` (ví dụ: bộ giải mã, ALU, MUX nhiều ngõ vào, hoặc logic tính trạng thái kế tiếp *next-state* trong FSM).
   - **Lưu ý thực hành tốt:**
     - Luôn dùng phép gán blocking (`=`) bên trong `always @(*)`.
     - Luôn phủ **mọi nhánh điều kiện** (có `else` / `default`) hoặc gán một giá trị mặc định ngay đầu khối để tránh tổng hợp nhầm ra **latch** ngoài ý muốn.
@@ -58,7 +58,7 @@ Dùng `always @(*)` (khối lệnh tuần tự mô tả tổ hợp — *procedur
   | **Nơi được gán giá trị** | Vế trái của `assign`, hoặc ngõ ra của module con / cổng logic | Vế trái bên trong khối `always` hoặc `initial` |
   | **Tự giữ giá trị khi không được gán?** | Không (phải luôn có nguồn lái liên tục) | Có (giữ giá trị trước đó cho đến khi được gán lại) |
 
-  **Trả lời ngắn gọn: KHÔNG — `reg` không phải lúc nào cũng tổng hợp ra thanh ghi (Flip-Flop).**
+  **`reg` không phải lúc nào cũng tổng hợp ra thanh ghi (Flip-Flop).**
 
   Trong Verilog, `reg` chỉ là **quy tắc cú pháp** cho các biến được gán bên trong khối `always` hoặc `initial`. Phần cứng thực tế sau khi tổng hợp (synthesis) phụ thuộc vào **danh sách nhạy (sensitivity list)** và cách viết code:
 
@@ -108,15 +108,57 @@ endmodule
 ## Latch ngoài ý muốn
 
 - **Latch là gì, vì sao nó gây vấn đề?**
+
+**Latch** là 1 phần tử lưu trữ **nhạy theo mức** (**level-sensitive**): trong khi điều kiện bật của nó ở mức tích cực, ngõ ra thay đổi liên tục theo ngõ vào (mở trong suốt); ngược lại, nó sẽ giữ nguyên giá trị cũ.
+
+  Trong thiết kế RTL đồng bộ, 1 latch xuất hiện *ngoài ý muốn* (unintended, *inferred latch*) thường là 1 lỗi và gây ra nhiều vấn đề khi synthesis và PD:
+  - **Phân tích timing (STA) khó hơn:** Khác với Filp-Flop kích hoạt theo cạnh mức, latch có khoảng mở trong suốt và cơ chế *time borrowing*, làm cho phân tích Setup/Hold phức tạp hơn nhiều.
+  - **Gây khó cho CTS và DFT:** Khó cân bằng xung (clock skew/pulsw width) khi dựng cây clock (Clock Tree Synthesis) và khó chèn chuỗi quét (*Scan Chains*) khi kiểm tra lỗi sản xuất (DFT).
+  - **Truyền xung nhiễu (glitch):** Bất kỳ nhiễu tổ hợp nào cũng có thể lọt vào thẳng qua ngõ ra khi latch đang ở trạng thái mở.
+
+<br>
+
 - **Viết code thế nào thì vô tình sinh ra latch?**
-- **Hai cách tránh:**
+
+Trong khối `always @(*)`, nếu 1 tín hiệu **không được gán 1 giá trị ở tất cả các nhánh điều kiện** (*possible execution path*) (VD: có `if` nhưng thiếu `else`, hoặc lệnh `case` liệt kê thiếu trường hợp và không có 'default`), công cụ synthesis sẽ hiểu rằng tín hiệu đó phải *nhớ giá trị cũ* - từ đó tự động tạo ra latch.
+
+<br>
+
+- **Hai cách để ngăn chặn latch:**
+
+  1. **Gán giá trị mặc định ngay đầu khối** `always @(*)` trước mọi câu lệnh `if` hoặc `case`.
+  2. **Bao phủ tất cả các nhánh điều kiện** (*branch explicitly*) bằng cách luôn thêm `else` cho `if` và `default` cho `case`.
 
 ```verilog
-// bản sai
+// bản sai - vô tình tạo ra latch cho `y` khi `sel == 0`
+module mux_latch_bad (
+     input wire a,
+     input wire sel,
+     output reg y
+);
+     always @(*) begin
+         if (sel)
+            y = a;
+         // Thiếu `else`: `y` phải giữ giá trị cũ khi `sel == 0` -> LATCH!
+     end
+endmodule
 ```
 
 ```verilog
-// bản đã sửa
+// bản đã sửa - mạch tổ hợp logic thuần túy (không có latch)
+module mux_latch_fixed (
+    input wire a,
+    input wire sel,
+    output reg y
+);
+    alway @(*) begin
+    y = 1'b0; // Cách 1: gán giá trị mặc định ở đầu khối
+    if (sel)
+        y = a;
+    else
+        y = 1'b0; // Cách 2: viết tường minh nhánh nhánh 'else' (phủ đủ các nhánh)
+    end
+endmodule
 ```
 
 ## Thực hành: mux, decoder, adder
